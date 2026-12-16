@@ -16,6 +16,16 @@ service FunctionRegistry {
   rpc PutFunction(_PutFunctionRequest) returns (_PutFunctionResponse) {}
   rpc PutFunctionConfig(_PutFunctionConfigRequest) returns (_PutFunctionConfigResponse) {}
   rpc PutWasm(_PutWasmRequest) returns (_PutWasmResponse) {}
+  // Add a version to a web function, creating the function if the name is new.
+  rpc PutWebFunction(_PutWebFunctionRequest) returns (_PutWebFunctionResponse) {}
+  // Add a version to an event function, creating the function if the name is new.
+  rpc PutEventFunction(_PutEventFunctionRequest) returns (_PutEventFunctionResponse) {}
+  rpc ListWebFunctions(_ListWebFunctionsRequest) returns (stream function_types._WebFunction) {}
+  rpc ListWebFunctionVersions(_ListWebFunctionVersionsRequest) returns (stream function_types._WebFunctionVersion) {}
+  rpc DeleteWebFunction(_DeleteWebFunctionRequest) returns (_DeleteWebFunctionResponse) {}
+  rpc ListEventFunctions(_ListEventFunctionsRequest) returns (stream function_types._EventFunction) {}
+  rpc ListEventFunctionVersions(_ListEventFunctionVersionsRequest) returns (stream function_types._EventFunctionVersion) {}
+  rpc DeleteEventFunction(_DeleteEventFunctionRequest) returns (_DeleteEventFunctionResponse) {}
   rpc ListFunctions(_ListFunctionsRequest) returns (stream function_types._Function) {}
   rpc ListFunctionVersions(_ListFunctionVersionsRequest) returns (stream function_types._FunctionVersion) {}
   rpc ListWasms(_ListWasmsRequest) returns (stream function_types._Wasm) {}
@@ -94,6 +104,82 @@ message _PutWasmResponse {
 
 message _ListWasmsRequest {
 }
+
+message _PutWebFunctionRequest {
+  // Name for the Function, unique within your account.
+  string name = 1;
+  // Optional description for this Function version.
+  string description = 2;
+  // The Wasm this version runs. Upload it first with PutWasm.
+  function_types._WasmId wasm_id = 3;
+  // The environment variables that are available to this version as virtual environment via the WASI interface.
+  map<string, function_types._EnvironmentValue> environment = 4;
+  // Where this version's logs are delivered. Empty delivers them nowhere.
+  repeated function_types._FunctionLogDestination log_destinations = 5;
+  // Where the Function's metrics are published. Omit to keep the Function's current setting; a
+  // new Function starts inheriting your account's setting.
+  optional function_types._CustomerMetricsConfig metrics_config = 6;
+  // What this version runs as, which decides the resources in your account it can reach. Omit
+  // for a version that reaches none of them; it is not carried over from the previous version.
+  function_types._FunctionExecutionRole execution_role = 7;
+}
+
+message _PutWebFunctionResponse {
+  // The Function and the version this call created.
+  function_types._FunctionId id = 1;
+}
+
+message _PutEventFunctionRequest {
+  // Name for the Function, unique within your account.
+  string name = 1;
+  // Optional description for this Function version.
+  string description = 2;
+  // The Wasm this version runs. Upload it first with PutWasm.
+  function_types._WasmId wasm_id = 3;
+  // The environment variables that are available to this version as virtual environment via the WASI interface.
+  map<string, function_types._EnvironmentValue> environment = 4;
+  // Where this version's logs are delivered. Empty delivers them nowhere.
+  repeated function_types._FunctionLogDestination log_destinations = 5;
+  // Where the Function's metrics are published. Omit to keep the Function's current setting; a
+  // new Function starts inheriting your account's setting.
+  optional function_types._CustomerMetricsConfig metrics_config = 6;
+  // What this version runs as, which decides the resources in your account it can reach. Omit
+  // for a version that reaches none of them; it is not carried over from the previous version.
+  function_types._FunctionExecutionRole execution_role = 7;
+}
+
+message _PutEventFunctionResponse {
+  // The Function and the version this call created.
+  function_types._FunctionId id = 1;
+}
+
+message _ListWebFunctionsRequest {}
+
+message _ListWebFunctionVersionsRequest {
+  // The name of the Function whose versions to list.
+  string name = 1;
+}
+
+message _DeleteWebFunctionRequest {
+  // The name of the Function to delete, along with all of its versions.
+  string name = 1;
+}
+
+message _DeleteWebFunctionResponse {}
+
+message _ListEventFunctionsRequest {}
+
+message _ListEventFunctionVersionsRequest {
+  // The name of the Function whose versions to list.
+  string name = 1;
+}
+
+message _DeleteEventFunctionRequest {
+  // The name of the Function to delete, along with all of its versions.
+  string name = 1;
+}
+
+message _DeleteEventFunctionResponse {}
 
 message _ListFunctionsRequest {
   // The cache to list functions in.
