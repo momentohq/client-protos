@@ -30,8 +30,16 @@ message _Function {
   // Per-function configuration for delivering metrics to a destination.
   // If absent, the function will adhere to your account-wide settings.
   _FunctionMetricsConfig metrics_config = 9;
+
+  // CIDR ranges (e.g. "10.0.0.0/16") this function's outbound HTTP requests may reach in
+  // addition to the public internet. Empty means no allowlist: the default behavior of
+  // denying private/reserved ranges applies.
+  repeated string allowed_cidrs = 10;
 }
 
+// Per-function customer-metrics override. When absent on `_Function`, the function
+// follows the account-wide default; `disabled`/`enabled` force a value for just this
+// function.
 message _FunctionMetricsConfig {
   message _Disabled {}
   message _Enabled {
@@ -52,6 +60,24 @@ message _FunctionMetricsConfigChange {
   oneof change {
     _RemoveOverride remove_override = 1;
     _FunctionMetricsConfig metrics_config = 2;
+  }
+}
+
+// Where a web or event function's metrics are published. An unset `kind` is `inherit`, which
+// follows the account's setting.
+message _CustomerMetricsConfig {
+  message _Disabled {}
+  message _CloudWatch {
+    // Full ARN of the role Momento assumes to publish into your account.
+    string customer_iam_role = 1;
+    // Absent publishes to the cell's own region.
+    optional string region = 2;
+  }
+  message _Inherit {}
+  oneof kind {
+    _Disabled disabled = 1;
+    _CloudWatch cloudwatch = 2;
+    _Inherit inherit = 3;
   }
 }
 
@@ -86,6 +112,11 @@ message _EnvironmentValue {
   oneof value {
     // An environment variable value
     string literal = 1;
+    // An environment variable value that is masked wherever the environment is displayed. Web and
+    // event functions never return it: listing a version shows a mask in its place. This keeps
+    // the value out of terminals and logs but is not secure storage; keep real secrets in AWS
+    // Secrets Manager.
+    string secret_string = 2;
   }
 }
 
@@ -104,6 +135,126 @@ message _Wasm {
 
   // The description of the wasm.
   string description = 3;
+}
+
+// What a version of a web or event function runs as, which decides the resources in your account
+// it can reach. Who may invoke the function is decided separately, by the caller's own
+// permissions.
+message _FunctionExecutionRole {
+  // The function can reach none of your account's resources.
+  message _None {}
+  oneof role {
+    _None none = 1;
+    // The id of a custom role your account owns. A system role, or a role that no longer exists,
+    // grants nothing.
+    string role_id = 2;
+  }
+}
+
+// A function invoked over HTTP, owned by an account.
+message _WebFunction {
+  // This is an immutable unique identifier for the function, across versions.
+  string function_id = 1;
+
+  // The name of the function, unique within the account.
+  string name = 2;
+
+  // Which version the function runs upon invocation.
+  _CurrentFunctionVersion active_version = 3;
+
+  // The newest version the function has.
+  uint32 latest_version = 4;
+
+  _FunctionLimits limits = 5;
+
+  // Human-readable datetime string in UTC format
+  string last_updated_at = 6;
+
+  // CIDR ranges (e.g. "10.0.0.0/16") this function's outbound HTTP requests may reach in
+  // addition to the public internet. Empty means the account's default applies.
+  repeated string allowed_cidrs = 7;
+
+  _CustomerMetricsConfig metrics_config = 8;
+}
+
+// One version of a web function: what it runs and how.
+message _WebFunctionVersion {
+  _FunctionId id = 1;
+
+  string description = 2;
+
+  // The wasm this version runs
+  _WasmId wasm_id = 3;
+
+  // The environment variables available to this version via the WASI environment interface
+  map<string, _EnvironmentValue> environment = 4;
+
+  // Where this version's logs are delivered. Empty delivers them nowhere.
+  repeated _FunctionLogDestination log_destinations = 5;
+
+  _FunctionExecutionRole execution_role = 6;
+}
+
+// A function invoked by an event, owned by an account.
+message _EventFunction {
+  // This is an immutable unique identifier for the function, across versions.
+  string function_id = 1;
+
+  // The name of the function, unique within the account.
+  string name = 2;
+
+  // Which version the function runs upon invocation.
+  _CurrentFunctionVersion active_version = 3;
+
+  // The newest version the function has.
+  uint32 latest_version = 4;
+
+  _FunctionLimits limits = 5;
+
+  // Human-readable datetime string in UTC format
+  string last_updated_at = 6;
+
+  _CustomerMetricsConfig metrics_config = 7;
+}
+
+// One version of an event function: what it runs and how.
+message _EventFunctionVersion {
+  _FunctionId id = 1;
+
+  string description = 2;
+
+  // The wasm this version runs
+  _WasmId wasm_id = 3;
+
+  // The environment variables available to this version via the WASI environment interface
+  map<string, _EnvironmentValue> environment = 4;
+
+  // Where this version's logs are delivered. Empty delivers them nowhere.
+  repeated _FunctionLogDestination log_destinations = 5;
+
+  _FunctionExecutionRole execution_role = 6;
+}
+
+// One place a function's logs are delivered, with the least severe level delivered there.
+message _FunctionLogDestination {
+  enum _LogLevel {
+    TRACE = 0;
+    DEBUG = 1;
+    INFO = 2;
+    WARN = 3;
+    ERROR = 4;
+  }
+
+  message _CloudWatch {
+    _LogLevel log_level = 1;
+    // The IAM role Momento assumes to write into your account.
+    string customer_iam_role = 2;
+    string log_group_name = 3;
+  }
+
+  oneof destination {
+    _CloudWatch cloudwatch = 1;
+  }
 }
 
 message _FunctionId {
@@ -135,4 +286,8 @@ message _FunctionLimits {
   uint64 memory_limit_bytes = 2;
   // Maximum wall-clock time, in seconds, a single execution of this function may run for
   uint64 max_execution_seconds = 3;
+  // Maximum guest host-log lines per second delivered to the customer's configured log
+  // destination(s); excess lines are dropped. The resolved effective value (per-function
+  // override, else account default, else the system default of 1000); `0` drops all guest logs.
+  uint64 log_rate_limit_per_second = 4;
 }

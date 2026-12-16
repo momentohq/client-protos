@@ -150,6 +150,18 @@ message FunctionSelector {
   }
 }
 
+enum AccountFunctionAPIPermissions {
+  AccountFunctionInvoke = 0;
+}
+
+// Allows specifying specific account functions.
+message AccountFunctionSelector {
+  oneof kind {
+    string function_name = 1;
+    string function_name_prefix = 2;
+  }
+}
+
 // Top level permission container
 message PermissionSet {
   oneof kind {
@@ -177,6 +189,7 @@ message Rule {
     StoreRule storage_rule = 6;
     FunctionRule function_rule = 7;
     DatabaseRule database_rule = 8;
+    AccountFunctionRule account_function_rule = 9;
   }
 
   message AccountManagementRule {
@@ -259,6 +272,21 @@ message Rule {
     oneof database_item {
       All all_items = 4;
       DatabaseItemSelector item_selector = 5;
+    }
+  }
+
+  // Web and event functions are named independently, so a rule covers one kind.
+  message AccountFunctionRule {
+    message Web {}
+    message Event {}
+    repeated AccountFunctionAPIPermissions permissions = 1;
+    oneof function_kind {
+      Web web = 2;
+      Event event = 3;
+    }
+    oneof function {
+      All all_functions = 4;
+      AccountFunctionSelector function_selector = 5;
     }
   }
 }
