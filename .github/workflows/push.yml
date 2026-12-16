@@ -167,6 +167,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # The projects compile with a JDK 8 toolchain; Gradle itself runs on 17, the last one listed.
+      - name: Set up JDK 8 and 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: |
+            8
+            17
+          distribution: 'corretto'
+
       - name: Publish to sonatype
         env:
           SONATYPE_SIGNING_KEY: ${{ secrets.SONATYPE_SIGNING_KEY }}
