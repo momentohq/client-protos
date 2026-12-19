@@ -85,11 +85,26 @@ message _CurrentFunctionVersion {
   oneof version {
     _Latest latest = 1;
     _Pinned pinned = 2;
-
+    _Split split = 3;
   }
   message _Latest {};
   message _Pinned {
     uint32 pinned_version = 1;
+  };
+  // Divides invocations between versions. Web and event Functions only.
+  message _Split {
+    // Each version appears once, and the percentages total 100.
+    repeated _Share shares = 1;
+  };
+  message _Share {
+    oneof version {
+      // The newest version when the split is set; on a put, the version it creates. Later
+      // versions do not move the split, and it is read back as a pinned version.
+      _Latest latest = 1;
+      _Pinned pinned = 2;
+    }
+    // From 1 to 100.
+    uint32 percent = 3;
   };
 }
 
