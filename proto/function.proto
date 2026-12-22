@@ -122,6 +122,9 @@ message _PutWebFunctionRequest {
   // What this version runs as, which decides the resources in your account it can reach. Omit
   // for a version that reaches none of them; it is not carried over from the previous version.
   function_types._FunctionExecutionRole execution_role = 7;
+  // Which versions the Function runs once this one exists. Omit to leave that as it is; a new
+  // Function runs its latest version.
+  optional function_types._CurrentFunctionVersion active_version = 8;
 }
 
 message _PutWebFunctionResponse {
@@ -146,6 +149,9 @@ message _PutEventFunctionRequest {
   // What this version runs as, which decides the resources in your account it can reach. Omit
   // for a version that reaches none of them; it is not carried over from the previous version.
   function_types._FunctionExecutionRole execution_role = 7;
+  // Which versions the Function runs once this one exists. Omit to leave that as it is; a new
+  // Function runs its latest version.
+  optional function_types._CurrentFunctionVersion active_version = 8;
 }
 
 message _PutEventFunctionResponse {

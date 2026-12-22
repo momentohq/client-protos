@@ -85,11 +85,29 @@ message _CurrentFunctionVersion {
   oneof version {
     _Latest latest = 1;
     _Pinned pinned = 2;
-
+    _Rollout rollout = 3;
   }
   message _Latest {};
   message _Pinned {
     uint32 pinned_version = 1;
+  };
+  // Sends part of the invocations to a candidate version and the rest to a stable one. Web and
+  // event Functions only.
+  message _Rollout {
+    // Where the rest of the invocations go.
+    _Pinned stable = 1;
+    // A different version from the stable one.
+    _Candidate candidate = 2;
+    // The candidate's share of invocations, from 1 to 99.
+    uint32 candidate_percent = 3;
+  };
+  message _Candidate {
+    oneof version {
+      // The newest version when the rollout is set; on a put, the version it creates. Later
+      // versions do not move the rollout, and it is read back as a pinned version.
+      _Latest latest = 1;
+      _Pinned pinned = 2;
+    }
   };
 }
 
