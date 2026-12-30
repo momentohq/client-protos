@@ -1,13 +1,13 @@
 plugins {
-    id("com.google.protobuf") version "0.9.4" apply false
-    kotlin("jvm") version "1.9.10" apply false
+    id("com.google.protobuf") version "0.10.1" apply false
+    kotlin("jvm") version "1.9.25" apply false
     id("io.github.gradle-nexus.publish-plugin") version "1.3.0"
 }
 
-extra["grpcVersion"] = "1.57.2"
-extra["grpcKotlinVersion"] = "1.4.0"
+extra["grpcVersion"] = "1.86.0"
+extra["grpcKotlinVersion"] = "1.5.0"
 extra["protobufVersion"] = "3.25.9"
-extra["coroutinesVersion"] = "1.7.3"
+extra["coroutinesVersion"] = "1.11.0"
 
 version = System.getenv("KOTLIN_PROTOS_VERSION") ?: "0.1.0-SNAPSHOT"
 
