@@ -6,7 +6,7 @@ plugins {
 
 extra["grpcVersion"] = "1.57.2"
 extra["grpcKotlinVersion"] = "1.4.0"
-extra["protobufVersion"] = "3.24.1"
+extra["protobufVersion"] = "3.25.9"
 extra["coroutinesVersion"] = "1.7.3"
 
 version = System.getenv("KOTLIN_PROTOS_VERSION") ?: "0.1.0-SNAPSHOT"
