@@ -37,6 +37,14 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # The packages support Java 8, and grpc-kotlin 1.5 needs Java 17.
+      - dependency-name: "io.grpc:grpc-kotlin-stub"
+        versions: [">=1.5.0"]
+      - dependency-name: "io.grpc:protoc-gen-grpc-kotlin"
+        versions: [">=1.5.0"]
+      # Coroutines 1.9 and later would move everyone who installs the Kotlin packages to Kotlin 2.
+      - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+        versions: [">=1.9.0"]
     groups:
       gradle:
         patterns: ["*"]
