@@ -51,7 +51,7 @@ jobs:
           build-root-directory: ${{ matrix.project }}
           dependency-graph: generate-and-upload
           artifact-retention-days: 1
-          cache-disabled: true
+          cache-provider: basic
 
   submit:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -80,4 +80,4 @@ jobs:
         with:
           build-root-directory: ${{ matrix.project }}
           dependency-graph: generate-and-submit
-          cache-disabled: true
+          cache-provider: basic
