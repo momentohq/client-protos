@@ -12,7 +12,8 @@ curl -fsSL "https://github.com/protocolbuffers/protobuf/releases/download/v$VERS
 echo "$SHA256  protoc.zip" | sha256sum --check --strict
 unzip -o protoc.zip -d protoc
 
-sudo cp -r protoc/bin/* /usr/local/bin/
-sudo cp -r protoc/include/* /usr/local/include/
+# The archive's files are not world-readable, so keep them owned by the user who will run protoc.
+sudo cp -a protoc/bin/* /usr/local/bin/
+sudo cp -a protoc/include/* /usr/local/include/
 
 tree /usr/local/include/google
