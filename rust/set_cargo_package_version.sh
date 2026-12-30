@@ -24,5 +24,5 @@ fi
 
 log "updating Cargo.toml to version $1"
 
-pip3 install toml
+pip3 install --require-hashes -r release-requirements.txt
 python3 update_cargo_toml.py $1

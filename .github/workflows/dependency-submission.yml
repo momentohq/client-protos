@@ -1,0 +1,83 @@
+name: Gradle dependency submission
+
+# GitHub cannot read resolved Gradle dependencies from the build files, so this reports them.
+# Without it, Dependabot raises no alerts for java/ or kotlin/.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'java/**'
+      - 'kotlin/**'
+      - '.github/workflows/dependency-submission.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # Pull requests only prove that the graph can be generated, with a read-only token.
+  check:
+    if: github.event_name == 'pull_request'
+    name: check_gradle_dependencies (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: &projects
+        include:
+          - project: java
+            gradle-jdk: 11
+          - project: kotlin
+            gradle-jdk: 17
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The projects compile with a JDK 8 toolchain; Gradle itself runs on the last one listed.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: corretto
+          java-version: |
+            8
+            ${{ matrix.gradle-jdk }}
+
+      - name: Generate dependency graph
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          build-root-directory: ${{ matrix.project }}
+          dependency-graph: generate-and-upload
+          artifact-retention-days: 1
+          cache-provider: basic
+
+  submit:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    name: submit_gradle_dependencies (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    permissions:
+      # The dependency submission API requires write access to contents.
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix: *projects
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: corretto
+          java-version: |
+            8
+            ${{ matrix.gradle-jdk }}
+
+      - name: Generate and submit dependency graph
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          build-root-directory: ${{ matrix.project }}
+          dependency-graph: generate-and-submit
+          cache-provider: basic
