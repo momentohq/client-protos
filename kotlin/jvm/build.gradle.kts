@@ -7,6 +7,12 @@ plugins {
 
 version = rootProject.version
 
+// Plain variables, because Dependabot cannot read versions looked up inside a dependency string.
+val grpcVersion: String by rootProject.extra
+val grpcKotlinVersion: String by rootProject.extra
+val protobufVersion: String by rootProject.extra
+val coroutinesVersion: String by rootProject.extra
+
 dependencies {
     // The exclude stops the google protos from being generated.
     // The dependencies include prebuilt versions.
@@ -15,12 +21,12 @@ dependencies {
         exclude("**/*/*.proto")
     }))
 
-    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:${rootProject.ext["coroutinesVersion"]}")
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
 
-    api("io.grpc:grpc-stub:${rootProject.ext["grpcVersion"]}")
-    api("io.grpc:grpc-protobuf:${rootProject.ext["grpcVersion"]}")
-    api("io.grpc:grpc-kotlin-stub:${rootProject.ext["grpcKotlinVersion"]}")
-    api("com.google.protobuf:protobuf-kotlin:${rootProject.ext["protobufVersion"]}")
+    api("io.grpc:grpc-stub:$grpcVersion")
+    api("io.grpc:grpc-protobuf:$grpcVersion")
+    api("io.grpc:grpc-kotlin-stub:$grpcKotlinVersion")
+    api("com.google.protobuf:protobuf-kotlin:$protobufVersion")
 }
 
 java {
@@ -39,14 +45,14 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().all {
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc:${rootProject.ext["protobufVersion"]}"
+        artifact = "com.google.protobuf:protoc:$protobufVersion"
     }
     plugins {
         create("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:${rootProject.ext["grpcVersion"]}"
+            artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
         }
         create("grpckt") {
-            artifact = "io.grpc:protoc-gen-grpc-kotlin:${rootProject.ext["grpcKotlinVersion"]}:jdk8@jar"
+            artifact = "io.grpc:protoc-gen-grpc-kotlin:${grpcKotlinVersion}:jdk8@jar"
         }
     }
     generateProtoTasks {
